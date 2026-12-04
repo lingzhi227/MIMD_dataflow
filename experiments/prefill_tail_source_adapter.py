@@ -106,7 +106,7 @@ comptime {@export_symbol(ptr_output,"attention");@export_symbol(ptr_O_weight,"ou
         (root / name).write_text(json.dumps(value) + "\n")
     shutil.copyfile(Path(__file__), root / "prefill_tail_source_adapter.py")
     shutil.copyfile(
-        repo / "tests/support/prefill_tail_fixtures.py", root / "tests/support/prefill_tail_fixtures.py"
+        repo / "tests/support/prefill_tail_fixtures.py", root / "prefill_tail_fixtures.py"
     )
     for name in ("tests/support/feed_forward_fixtures.py", "tests/support/mlp_fixtures.py"):
-        shutil.copyfile(repo / name, root / name)
+        shutil.copyfile(repo / name, root / Path(name).name)

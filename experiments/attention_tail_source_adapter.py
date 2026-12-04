@@ -120,8 +120,8 @@ comptime {@export_symbol(ptr_XQ,"q");@export_symbol(ptr_XK,"k");@export_symbol(p
         "tests/support/feed_forward_fixtures.py",
         "tests/support/mlp_fixtures.py",
     ):
-        if not (root / name).exists():
-            shutil.copyfile(repo / name, root / name)
+        if not (root / Path(name).name).exists():
+            shutil.copyfile(repo / name, root / Path(name).name)
     for name in (
         "attention_tail_source_adapter.py",
         "attention_layout_adapter.py",

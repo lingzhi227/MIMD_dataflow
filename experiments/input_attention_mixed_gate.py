@@ -67,8 +67,9 @@ def seal_native(root):
         "tests/support/prefill_tail_fixtures.py",
         "tests/support/feed_forward_fixtures.py",
     ):
-        shutil.copyfile(ROOT / name, root / name)
-        manifest["files"][name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        copy = root / Path(name).name
+        shutil.copyfile(ROOT / name, copy)
+        manifest["files"][copy.name] = hashlib.sha256(copy.read_bytes()).hexdigest()
     shutil.copyfile(__file__, root / "mixed-application-gate-driver.py")
     manifest["files"]["mixed-application-gate-driver.py"] = hashlib.sha256(
         Path(__file__).read_bytes()

@@ -1,0 +1,278 @@
+{
+ "what": "Profiles compiled by the cleaned compiler and run again in the simulator",
+ "date": "2026-12-04",
+ "sdk": "2.10.1",
+ "sdk_image_sha256": "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d",
+ "target": "WSE-3 simulator, not a physical wafer",
+ "host": "Linux, Python 3.13.11, NumPy 2.2.6, clang 17",
+ "uses_assembled_files": {
+  "sdk_examples/fft3d_16_4x4_forward": "fft_driver.csl, from the SDK",
+  "matrix_algorithms/mesh_qr_32x32_4x4": "mesh_qr_pe.csl, mesh_qr_layout.csl"
+ },
+ "uses_measured_tables": [
+  "waferllm/softmax_64x128_8x8",
+  "waferllm/rmsnorm_64x128_8x8"
+ ],
+ "profiles": [
+  {
+   "profile": "sdk_examples/fft3d_16_4x4_forward",
+   "run": "run-20261204T120304611877Z",
+   "instrumentation": "sampled",
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 6,
+   "device_checks": 6,
+   "audit": {
+    "passed": true,
+    "profile": "mesh_fft.v1",
+    "epochs": 6,
+    "actors": 16,
+    "internal_phases_observed": true,
+    "internal_float_observations": 43008,
+    "contract": "Complete original C2C transform, declared pencil ownership, warm entry/callback and owned-queue checks. Optional per-stage pencil-endpoint samples explicitly scoped by the selected schedule and instrumentation; not full internal tensors. Fixed f32 normwise accuracy; simulator local intervals, not global/hardware latency."
+   }
+  },
+  {
+   "profile": "sdk_examples/fft3d_16_4x4_forward",
+   "run": "run-20261204T120331966551Z",
+   "instrumentation": "sampled",
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 6,
+   "device_checks": 6,
+   "audit": {
+    "passed": true,
+    "profile": "mesh_fft.v1",
+    "epochs": 6,
+    "actors": 16,
+    "internal_phases_observed": true,
+    "internal_float_observations": 43008,
+    "contract": "Complete original C2C transform, declared pencil ownership, warm entry/callback and owned-queue checks. Optional per-stage pencil-endpoint samples explicitly scoped by the selected schedule and instrumentation; not full internal tensors. Fixed f32 normwise accuracy; simulator local intervals, not global/hardware latency."
+   }
+  },
+  {
+   "profile": "sdk_examples/residual",
+   "run": "run-20261204T120347819088Z",
+   "instrumentation": null,
+   "runtime_options": null,
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "output_values": 16,
+    "internal_observations": 197,
+    "epochs": 4,
+    "actors": 7,
+    "source_sha256": "df47381161cc917dbe222ca7f5c02059e71650552c1f02937b4f124a9fdffb31"
+   }
+  },
+  {
+   "profile": "spada/tree_reduce",
+   "run": "run-20261204T120455952487Z",
+   "instrumentation": null,
+   "runtime_options": null,
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "output_values": 16,
+    "internal_observations": 171,
+    "epochs": 4,
+    "actors": 8,
+    "source_sha256": "755d6ed606f6791eb6847afab0badcbf13df3efbba08e9229eece17079d13387"
+   }
+  },
+  {
+   "profile": "waferllm/softmax_64x128_8x8",
+   "run": "run-20261204T120603679189Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 6,
+   "device_checks": 6,
+   "audit": {
+    "passed": true,
+    "profile": "mesh_softmax.v1",
+    "epochs": 6,
+    "actors": 64,
+    "instrumentation": "sampled",
+    "internal_half_observations": 64512,
+    "scope": "Standard stable scaled row softmax with SDK half math; exact source-derived target bits. Original zero-max defect corrected. WSE3 simulator, no hardware/full-inference claim."
+   }
+  },
+  {
+   "profile": "matrix_algorithms/mesh_qr_32x32_4x4",
+   "run": "run-20261204T122056849700Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "fixed_accuracy_passed": true,
+    "actors": 16,
+    "epochs": 4,
+    "output_values": 4096,
+    "instrumentation": "sampled",
+    "rotation_witnesses": true,
+    "sampled_rotations": 800,
+    "max_pe_factor_cycles": 147496,
+    "timing_scope": "Per-PE SDK simulator factorization including communication; excludes prepare and host I/O",
+    "source_sha256": "3aaeac1734f6169086e3af54d3b9d3c92e9152fc7c77ae8ec537ef226204b1b1"
+   }
+  },
+  {
+   "profile": "matrix_algorithms/mesh_qr_32x32_4x4",
+   "run": "run-20261204T122107142700Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "fixed_accuracy_passed": true,
+    "actors": 16,
+    "epochs": 4,
+    "output_values": 4096,
+    "instrumentation": "sampled",
+    "rotation_witnesses": true,
+    "sampled_rotations": 800,
+    "max_pe_factor_cycles": 147496,
+    "timing_scope": "Per-PE SDK simulator factorization including communication; excludes prepare and host I/O",
+    "source_sha256": "3aaeac1734f6169086e3af54d3b9d3c92e9152fc7c77ae8ec537ef226204b1b1"
+   }
+  },
+  {
+   "profile": "waferllm/rmsnorm_64x128_8x8",
+   "run": "run-20261204T122221624119Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 6,
+   "device_checks": 6,
+   "audit": {
+    "passed": true,
+    "profile": "mesh_rms.v1",
+    "epochs": 6,
+    "actors": 64,
+    "instrumentation": "sampled",
+    "internal_half_observations": 9216,
+    "scope": "WSE3 SDK simulator; correct row RMSNorm with half source-order accumulation and SDK sqrt. No full Prefill/Decode or hardware throughput claim."
+   }
+  },
+  {
+   "profile": "waferllm/rmsnorm_64x128_8x8",
+   "run": "run-20261204T122228722210Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 6,
+   "device_checks": 6,
+   "audit": {
+    "passed": true,
+    "profile": "mesh_rms.v1",
+    "epochs": 6,
+    "actors": 64,
+    "instrumentation": "sampled",
+    "internal_half_observations": 9216,
+    "scope": "WSE3 SDK simulator; correct row RMSNorm with half source-order accumulation and SDK sqrt. No full Prefill/Decode or hardware throughput claim."
+   }
+  },
+  {
+   "profile": "sdk_examples/mesh_gemm_64x64x64_4x4_vector",
+   "run": "run-20261204T122419606636Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "arithmetic_roundoff_passed": true,
+    "fixed_accuracy_passed": true,
+    "acceptance_contract": "componentwise-f32-dot-v1 with exact final/history agreement; fixed 3e-5/3e-6 accuracy is reported separately",
+    "actors": 16,
+    "epochs": 4,
+    "rounds": 4,
+    "output_values": 16384,
+    "internal_observations": 65536,
+    "max_partial_abs_error": 2.532822923839717e-06,
+    "max_partial_error_over_bound": 0.06905882465231353,
+    "schedule": "SUMMA broadcasts",
+    "compute_cycles_median": 17807.0,
+    "timing_scope": "Per-PE per-round local matrix multiply only, excluding broadcast and history copy; SDK simulator, not hardware.",
+    "source_sha256": "6cbd1c78eefa101fb6639b8e6ddd78ba20e623ee80125e158aa4cd67c3fb3685"
+   }
+  },
+  {
+   "profile": "sdk_examples/mesh_gemm_64x64x64_4x4_vector",
+   "run": "run-20261204T122426430655Z",
+   "instrumentation": null,
+   "runtime_options": {
+    "suppress_trace": true,
+    "num_threads": 3,
+    "dump_core": true
+   },
+   "native_checks": 4,
+   "device_checks": 4,
+   "audit": {
+    "passed": true,
+    "arithmetic_roundoff_passed": true,
+    "fixed_accuracy_passed": true,
+    "acceptance_contract": "componentwise-f32-dot-v1 with exact final/history agreement; fixed 3e-5/3e-6 accuracy is reported separately",
+    "actors": 16,
+    "epochs": 4,
+    "rounds": 4,
+    "output_values": 16384,
+    "internal_observations": 65536,
+    "max_partial_abs_error": 2.532822923839717e-06,
+    "max_partial_error_over_bound": 0.06905882465231353,
+    "schedule": "SUMMA broadcasts",
+    "compute_cycles_median": 17807.0,
+    "timing_scope": "Per-PE per-round local matrix multiply only, excluding broadcast and history copy; SDK simulator, not hardware.",
+    "source_sha256": "6cbd1c78eefa101fb6639b8e6ddd78ba20e623ee80125e158aa4cd67c3fb3685"
+   }
+  }
+ ],
+ "example": {
+  "source": "examples/residual",
+  "audit": {
+   "passed": true,
+   "output_values": 16,
+   "internal_observations": 341,
+   "epochs": 4,
+   "actors": 13,
+   "source_sha256": "9735264f93c13ea6e531e5bf048e0e923ce9cab2b4191a6685da3cb5da10448e"
+  }
+ },
+ "note": "Two earlier starts of residual and tree_reduce were refused by the runner before any simulation, because they were given trace options that only the mesh profiles support. The other recorded profiles were not run again.",
+ "distinct_profiles": 7,
+ "runs_passed": 11,
+ "runs_failed": 0
+}

@@ -178,6 +178,6 @@ comptime {{@export_symbol(hls_{name}_ptr,"{name}");}}
         "tests/support/prefill_tail_fixtures.py",
         "tests/support/feed_forward_fixtures.py",
     ):
-        if not (root / name).exists():
-            shutil.copyfile(repo / name, root / name)
+        if not (root / Path(name).name).exists():
+            shutil.copyfile(repo / name, root / Path(name).name)
     shutil.copyfile(__file__, root / "input_attention_source_adapter.py")

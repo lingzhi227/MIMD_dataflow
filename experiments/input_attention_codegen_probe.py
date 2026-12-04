@@ -253,7 +253,7 @@ def prepare(
         "tests/support/prefill_tail_fixtures.py",
         "tests/support/feed_forward_fixtures.py",
     ):
-        shutil.copyfile(ROOT / name, root / name)
+        shutil.copyfile(ROOT / name, root / Path(name).name)
     shutil.copytree(
         ROOT / "lib",
         root / "implementation",
