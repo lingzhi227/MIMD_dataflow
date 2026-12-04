@@ -508,7 +508,7 @@ def check_application(kind, batch, output):
 
     r = np.asarray(output.get("result", output.get("l", [])), dtype=np.float64)
     if kind.startswith("mesh_reduction:"):
-        from toolchain.mesh_reduction_sdk import check_result
+        from mesh_reduction_sdk import check_result
 
         op = kind.split(":")[1]
         return check_result(
@@ -517,7 +517,7 @@ def check_application(kind, batch, output):
             output["result"],
         )
     elif kind.startswith("mesh_spmv:"):
-        from toolchain.mesh_spmv_sdk import check_result
+        from mesh_spmv_sdk import check_result
 
         m, n, _ = map(int, kind.split(":")[1:])
         return check_result(
@@ -530,23 +530,23 @@ def check_application(kind, batch, output):
             r,
         )
     elif kind.startswith("mesh_qr:"):
-        from toolchain.mesh_qr_sdk import check_factor
+        from mesh_qr_sdk import check_factor
 
         m, n = map(int, kind.split(":")[1:])
         return check_factor(v("a").reshape(m, n), r.reshape(m, n))
     elif kind.startswith("mesh_lu:"):
-        from toolchain.mesh_lu_sdk import check_factor
+        from mesh_lu_sdk import check_factor
 
         n = int(kind.split(":")[1])
         return check_factor(v("a").reshape(n, n), r.reshape(n, n))
     elif kind.startswith("mesh_cholesky:"):
-        from toolchain.mesh_cholesky_sdk import check_factor
+        from mesh_cholesky_sdk import check_factor
 
         n = int(kind.split(":")[1])
         return check_factor(v("a").reshape(n, n), r.reshape(n, n))
     elif kind.startswith("mesh_gemm:"):
         rows, k, cols = map(int, kind.split(":")[1:])
-        from toolchain.roundoff import check_matrix_roundoff
+        from roundoff import check_matrix_roundoff
 
         a, b = v("a").reshape(rows, k), v("b").reshape(k, cols)
         reference = a @ b

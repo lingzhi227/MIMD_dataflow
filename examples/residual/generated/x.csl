@@ -1,0 +1,31 @@
+// Middleware tensor actor x, source line 6, op input.
+param rx0:u16;param tx0:u16;param tx1:u16;
+const L:u16=4;const O:u16=4;const EPOCHS:u16=4;
+
+const math=@import_module("<math>");
+const comm=@import_module("comm_runtime.csl");
+const iq0=@get_input_queue(2);const oq0=@get_output_queue(2);
+const tid0=@get_data_task_id(iq0);const done=@get_local_task_id(8);
+const oq1=@get_output_queue(3);
+var a=@zeros([4]f32);var result=@zeros([O]f32);var ca:u16=0;var sent:u16=0;
+export var history=@zeros([L*EPOCHS]f32);
+export var received_a:u32=0;export var produced:u32=0;export var completed:u32=0;
+export var epochs:u16=0;export var inflight:u32=0;
+fn transmit() void { if(sent<O){comm.send(@bitcast(u32,result[sent]),oq0,done);}else{comm.send(@bitcast(u32,result[sent-O]),oq1,done);} }
+fn ready() void { if(ca==4){
+ @assert(inflight==0 and epochs<EPOCHS);inflight=1;
+ for (@range(u16,L)) |i| { result[i]=a[i]; }
+ for (@range(u16,L)) |i| {history[produced+i]=result[i];}
+ produced+=L;transmit();
+} }
+task receive0(data:u32) void { @assert(ca<4 and received_a<4*EPOCHS); a[ca]=@bitcast(f32,data);ca+=1;received_a+=1;if(ca==4){@block(tid0);ready();} }
+
+task complete() void {
+ comm.release();sent+=1;completed+=1;
+ if(sent<2*O){transmit();}else{epochs+=1;inflight=0;ca=0;sent=0;@unblock(tid0);}
+}
+comptime {
+ @comptime_assert(@is_arch("wse3"));
+ @initialize_queue(iq0,.{.color=@get_color(rx0)});@initialize_queue(oq0,.{.color=@get_color(tx0)});
+ @bind_data_task(receive0,tid0);@bind_local_task(complete,done);@initialize_queue(oq1,.{.color=@get_color(tx1)});
+}

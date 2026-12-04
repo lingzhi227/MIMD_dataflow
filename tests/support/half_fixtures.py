@@ -3,7 +3,7 @@
 
 
 import numpy as np
-from toolchain.binary16 import roundoff
+from binary16 import roundoff
 
 
 def batches(rows=64, k=64, cols=64, count=6):
