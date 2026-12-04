@@ -4,6 +4,8 @@
 
 The accompanying **[Spatial HLS survey](https://github.com/lingzhi227/dataflow-programming-literatures/blob/main/notes/spatial-hls-survey.pdf)** develops the research basis: invariant-derived algorithms, recurrence localization, transform algebra, finite-resource scheduling and concrete target interfaces. This repository supplies a [bounded supporting prototype and frozen experiment](docs/research/spatial-contracts.md). The survey's broader compiler architecture is proposed work.
 
+**New here?** [Where the project stands](docs/WHERE-IT-STANDS.md) says in one page what works, what does not, and what it is good for. [A complete small example](examples/residual/README.md) shows one program, its graph, its placement and its 13 generated PE programs.
+
 [Research background](#from-mimd-and-dataflow-to-spatial-programming) · [Project design](#project-design) · [Repository guide](#where-the-files-fit) · [Development log](#completed-work-newest-first) · [Validation](#how-to-interpret-a-pass)
 
 ## From MIMD and dataflow to spatial programming
