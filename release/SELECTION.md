@@ -12,4 +12,4 @@ Fixtures under `tests/fixtures/` are unchanged bytes of recorded runs; `HISTORIC
 
 `python release/check_public.py` checks the tracked files before a push: no byte-identical copy of a file that may not be redistributed, no key-like strings, no local paths outside recorded evidence. With `--sdk-libs` it also compares long passages with your SDK installation.
 
-Checks at each publication: [2026-12-04](CHECKS-20261204.md), [2026-09-08, refactor](CHECKS.md), [2026-09-08, snapshot](CHECKS-20260908-SNAPSHOT.md), [2026-09-07](CHECKS-20260907.md). The older pages describe the earlier layouts; commits they name are in the private archive.
+Checks at each publication: [2026-12-04](CHECKS-20261204.md), [2026-09-08, refactor](CHECKS.md), [2026-09-08, snapshot](CHECKS-20260908-SNAPSHOT.md), [2026-09-07](CHECKS-20260907.md). The older pages describe the earlier layouts.
