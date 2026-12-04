@@ -46,10 +46,10 @@ def assemble(original, edits):
 def read_sdk(path, libs=None, image=None):
     if libs:
         return (Path(libs) / path).read_bytes()
-    command = 'f=$(find / -path "*/csl-libs/%s" -not -path "/proc/*" 2>/dev/null | head -n 1); cat "$f"' % path
+    command = 'cat "$(dirname "$(readlink -f "$(command -v cslc)")")/../csl-libs/%s"' % path
     runtime = os.environ.get("PRAGMA_CONTAINER", "singularity")
     return subprocess.run(
-        [runtime, "exec", str(image), "sh", "-c", command],
+        [runtime, "exec", "-C", str(image), "sh", "-c", command],
         check=True,
         stdout=subprocess.PIPE,
     ).stdout
