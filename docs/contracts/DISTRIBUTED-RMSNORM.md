@@ -57,7 +57,7 @@ The native C++ output is compared against the high-level interpreter. Device qua
 - Standard RMSNorm relative L2 error at most 1%, and maximum error at most 1.5% of the reference peak. These are preset bounded half-accumulation criteria, not FP32-accuracy claims.
 - Non-square local tiles, varying signed feature weights, distinct row scales, changed random calls, zeros and small values that exercise half subnormals.
 
-The target oracle models the actual SDK half sqrt source with non-contracted ordinary operators. The model passed an exhaustive SDK run across every nonnegative finite binary16 encoding (31,744 values, 62 warm calls). SDK sqrt differs from nearest half rounding for 6,375 inputs, by at most 1 ULP; the source-derived model matches every observed bit. Ordinary split expressions and explicit DSD FMA also match their separate models. This policy may need revisiting for another SDK release or compiler contraction settings.
+The target oracle looks up the SDK half square root in a table measured in an exhaustive SDK run across every nonnegative finite binary16 encoding (31,744 values, 62 warm calls; `runtime/measured/sqrt_f16.bin`). SDK sqrt differs from nearest half rounding for 6,375 inputs, by at most 1 ULP. Ordinary split expressions and explicit DSD FMA also match their separate models. This policy may need revisiting for another SDK release or compiler contraction settings.
 
 The debugger selects `p<column>_<row>`, epoch and stage 0–3 and reports logical row/feature ownership and raw observed bits. Failed runs and analysis assumptions remain preserved; no failed bundle is edited into a passing one.
 

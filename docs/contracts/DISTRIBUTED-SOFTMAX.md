@@ -17,7 +17,7 @@ Pinned WaferLLM `fd1c2daae37cd68706c03fc8009887ecee9900f8` Prefill initializes i
 
 This HLS operation uses a finite lower bound−65504 for valid finite half scaled scores, then subtracts the true row maximum. It explicitly repairs the original initialization. Decode's fourth-power fast-exp routine is a separate approximation and is not used here.
 
-The eight-PE exponential probe covers every31,744nonpositive finite half encoding, including negative zero, in two changed warm calls. SDK exp results, nearest-integer range reduction and half remainder match the source-derived model exactly.431exp outputs differ from nearest-half mathematical exp by1ULP. The combined production math model is rechecked against both exhaustive exp and sqrt observations; its domain and compiler settings remain explicit.
+The eight-PE exponential probe covers every31,744nonpositive finite half encoding, including negative zero, in two changed warm calls. The observed results are stored in `runtime/measured/exp_f16.bin` and are what the compiler uses.431exp outputs differ from nearest-half mathematical exp by1ULP. Domain and compiler settings remain explicit.
 
 ## Executed scope
 

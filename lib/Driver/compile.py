@@ -1,4 +1,4 @@
-from source_tree import source_path, logical_name
+from source_tree import source_path, logical_name, assembled
 """Reproducible middleware build: AST -> checked IR -> schedule -> CSL/manifest."""
 
 import argparse, hashlib, json, subprocess, shutil, sys
@@ -548,6 +548,8 @@ def build(
             "include/normalization.hpp",
             "mesh_rms_sdk.py",
             "sdk_math_reference.py",
+            "measured/sqrt_f16.bin",
+            "measured/exp_f16.bin",
             "fft_debug.py",
             "native_transport.py",
             "mesh_fft.py",
@@ -667,6 +669,8 @@ def build(
             "runtime/frame_runtime.csl",
         ]
     ]
+    # Profiles that do not use an assembled runtime file also build without it.
+    impl = [p for p in impl if p.is_file() or not assembled(p)]
     for path in impl:
         snapshot = dest / "implementation" / logical_name(path)
         snapshot.parent.mkdir(parents=True, exist_ok=True)

@@ -43,6 +43,9 @@ class KernelContract(unittest.TestCase):
     def test_pinned_reference_integrity(self):
         inventory = json.loads((ROOT / "validation/evidence/source_inventory.json").read_text())
         for project, entry in inventory.items():
+            if entry.get("distributed") is False:
+                self.assertFalse((ROOT / "third_party/sources" / project).exists())
+                continue
             for source in entry["files"]:
                 p = ROOT / "third_party/sources" / project / source["path"]
                 with self.subTest(path=str(p)):

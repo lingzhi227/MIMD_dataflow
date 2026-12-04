@@ -1,4 +1,4 @@
-from source_tree import source_path, logical_name
+from source_tree import source_path, logical_name, require
 """No-pivot distributed blocked LU, using the Matrix algorithms dataflow."""
 
 import copy
@@ -144,5 +144,5 @@ def generate(s, dest):
     runtime = source_path("runtime")
     for name in ("pe", "layout"):
         (Path(dest) / (name + ".csl")).write_text(
-            (runtime / ("mesh_lu_" + name + ".csl")).read_text()
+            require(runtime / ("mesh_lu_" + name + ".csl")).read_text()
         )

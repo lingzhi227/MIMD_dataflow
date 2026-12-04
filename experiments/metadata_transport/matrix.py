@@ -55,7 +55,7 @@ for n, o, d, e in cases:
         try:
             run_sdk(
                 [
-                    "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                    os.environ["PRAGMA_CS_PYTHON"],
                     str(out / "run.py"),
                     str(n),
                     str(o),

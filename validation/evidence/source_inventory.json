@@ -1,6 +1,5 @@
 {
   "sdk_examples": {
-    "root": "/home/lingzhi/cerebras/reproduction/2026-09-05/worktrees/sdk-examples",
     "commit": "4866cf330333446cb5e529e10f36be4600d1df29",
     "files": [
       {
@@ -671,10 +670,10 @@
         "path": "tutorials/topic-16-queue-flush/queue_flush_sender.csl",
         "sha256": "432676c46ec24952f823e65bfd63523071c586814f4b880ab762f088a3a0a9b2"
       }
-    ]
+    ],
+    "repository": "https://github.com/Cerebras/csl-examples"
   },
   "matrix_algorithms": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/Matrix-algorithms-in-cerebras",
     "commit": "016156e79b63fe45e118580da8db694285b6c6d9",
     "files": [
       {
@@ -717,10 +716,11 @@
         "path": "lu_factorization/one_element_per_pe/pe_program.csl",
         "sha256": "5f961d40546dabf79b93c9c0ca0be072ab5157760c4500c24348fc28f92d30dd"
       }
-    ]
+    ],
+    "distributed": false,
+    "repository": "https://github.com/apdelsm/Matrix-algorithms-in-cerebras"
   },
   "spatial_collectives": {
-    "root": "/home/lingzhi/Mass3/AI_Hardware/Cerebras/spatial-collectives",
     "commit": "082621a0b04d55405936ff73d0324c7e6af600e0",
     "files": [
       {
@@ -871,10 +871,11 @@
         "path": "modules/wse2_color_config_with_params.csl",
         "sha256": "293d852a8c029247ced4dd246ad9d205640934529f5f94d31d398752326c0a41"
       }
-    ]
+    ],
+    "distributed": false,
+    "repository": "https://github.com/spcl/spatial-collectives"
   },
   "spada": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/spada",
     "commit": "eaf8d1cf4e997b9487e297c606a7cc8f5590e32a",
     "files": [
       {
@@ -1141,10 +1142,10 @@
         "path": "tests/spatial_ir/samples/two_phase_unrouted.sptl",
         "sha256": "f318d0882e6eb654e3929b16505508694e9fd9b3ae8876f69133a1625c7a4243"
       }
-    ]
+    ],
+    "repository": "https://github.com/glukas/spada"
   },
   "wse_stencil": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/wse-stencil",
     "commit": "4f200727557ef9a13787ca129032ccbd419f22a7",
     "files": [
       {
@@ -1231,10 +1232,10 @@
         "path": "uvbke-small.mlir",
         "sha256": "c2f8df550116253db57319ca2453f5e9eb821fa218dd9df92d093e4a96401a81"
       }
-    ]
+    ],
+    "repository": "https://github.com/xdslproject/wse-stencil"
   },
   "waferllm": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/WaferLLM",
     "commit": "fd1c2daae37cd68706c03fc8009887ecee9900f8",
     "files": [
       {
@@ -1309,10 +1310,10 @@
         "path": "SUMMA/src/summa.csl",
         "sha256": "948c01b398a24c25ab656a539562349d2a3bbde9c6dd65c5bf69e60b663226cb"
       }
-    ]
+    ],
+    "repository": "https://github.com/MeshInfra/WaferLLM"
   },
   "mc_transport": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/mc_on_accelerators",
     "commit": "6793ffc37fe57b1717eeccf6caf2937812035a14",
     "files": [
       {
@@ -1339,10 +1340,10 @@
         "path": "csl/row_reduce_study/pe_program.csl",
         "sha256": "88cc462b9a72299f25c3de919f6935193643ef6e2c9af23b7462313526d21ece"
       }
-    ]
+    ],
+    "repository": "https://github.com/hpc-science/mc_on_accelerators"
   },
   "annealing": {
-    "root": "/home/lingzhi/cerebras/research-repos/pinned/simulated-annealing-on-wse",
     "commit": "dcd4105d807dcd6ac7cbed7e367e2e7a8c8e8c4e",
     "files": [
       {
@@ -1373,6 +1374,7 @@
         "path": "src/rand.csl",
         "sha256": "cd47dfeab377950ea5271ea0bffd4e515823eedcd055b10931efb0f0607c00e6"
       }
-    ]
+    ],
+    "repository": "https://github.com/fixstars/simulated-annealing-on-wse"
   }
 }

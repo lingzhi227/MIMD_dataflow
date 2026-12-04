@@ -1,4 +1,4 @@
-from source_tree import source_path, logical_name
+from source_tree import source_path, logical_name, require
 """Blocked neighbor-Givens QR returning R; floating row signs are unspecified."""
 
 import copy
@@ -173,7 +173,7 @@ def plan(m, partitions=1):
 def generate(s, dest):
     runtime = source_path("runtime")
     for name in ("pe", "layout"):
-        code = (runtime / ("mesh_qr_" + name + ".csl")).read_text()
+        code = require(runtime / ("mesh_qr_" + name + ".csl")).read_text()
         if name == "pe" and s["instrumentation"] == "counters":
             import re
 

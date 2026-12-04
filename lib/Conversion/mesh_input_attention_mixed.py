@@ -45,14 +45,14 @@ def plan(m, partitions=1):
     # Preserve compatible half prefix certificates only. All mixed-boundary
     # certificates are recomputed, never inferred from the half shadow.
     prefix = copy.deepcopy(s["input_prefix_bounds"])
-    from precision_math_contracts import sqrt_bounds, exp_bounds, SDK_MATH_SHA256
+    from precision_math_contracts import sqrt_bounds, exp_bounds
     from input_contracts import half_dot_bound
 
     math_contract = dict(
         sqrt=sqrt_bounds(),
         exp=exp_bounds(),
-        sdk_math_sha256=SDK_MATH_SHA256,
-        assumptions="Binary32 RN operations (fusion may omit rounding), truncating float-to-i16, exact normal power-of-two scaling; pinned SDK source expressions",
+        sdk="2.10.1",
+        assumptions="Binary32 round-to-nearest operations, fusion may omit a rounding; accuracy of the SDK functions as sampled",
     )
     score_partial = half_dot_bound(
         prefix["q"]["pair"]["output_absolute"],
@@ -108,11 +108,11 @@ def plan(m, partitions=1):
             softmax_shift_absolute=shifted_upper,
             sdk_math_contract=math_contract,
             square_sum_upper=contraction(64 * z * z, 72),
-            status="pinned_source_range_contract",
+            status="sampled_range_contract",
             pending=[
                 "complete standard-driver frozen qualification and performance review",
             ],
-            scope="Finite-range contract under explicit pinned SDK source/arithmetic assumptions; empirical accuracy and catalog qualification are separate gates.",
+            scope="Finite-range contract under explicit accuracy assumptions about the SDK functions; empirical accuracy and catalog qualification are separate gates.",
         ),
         typed_transport=[
             dict(phase=8, left="f16", right="f16", accumulator="f32", result="f32"),

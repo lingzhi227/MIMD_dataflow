@@ -19,7 +19,8 @@ class RepositoryLayout(unittest.TestCase):
         layout = json.loads((ROOT / 'hls-layout.json').read_text())
         modules = []
         for name, relative in layout['compiler_sources'].items():
-            self.assertTrue((ROOT / relative).is_file(), relative)
+            if relative not in layout['assembled_sources']:
+                self.assertTrue((ROOT / relative).is_file(), relative)
             self.assertEqual(source_path(name), ROOT / relative)
             self.assertEqual(logical_name(ROOT / relative), name)
             if name.endswith('.py'):

@@ -46,6 +46,10 @@ class Cannon(unittest.TestCase):
             bp = np.roll(bp, -1, axis=0)
         np.testing.assert_array_equal(total, a.astype(float) @ b.astype(float))
 
+    @unittest.skipUnless(
+        (ROOT / "runtime/csl/cannon_pe.csl").is_file(),
+        "run tools/prepare_external.py --fetch-matrix-algorithms",
+    )
     def test_export_handles_survive_working_pointer_rotation(self):
         # Model the pointer assignments in the generated synchronous swap body.
         # SDK memcpy follows the exported cell's current value at the next upload.

@@ -55,7 +55,7 @@ Final outputs exactly match multiplication by the *observed feature-indexed* inv
 
 ## Exhaustive half math qualification (2026-09-06 21:51 UTC)
 
-`evidence/rms-math-20260906T212318272243Z` completed all62warm calls covering31,744nonnegative finite binary16 encodings. `evidence/rms-math-exhaustive-analysis-20260906T2151Z.json` verifies exact source-derived sqrt bits, nearest-half reciprocal of the observed roots, staged and whole-expression RMS inverse, ordinary split multiply/add and explicit DSD FMA. SDK sqrt is non-nearest for6,375inputs, always within1ULP of nearest; split/fused differ for20,832probe inputs. SDK `inv_f16` agrees with language division over these observed roots, not a universal reciprocal-domain proof. Negative zero and special values are outside this exhaustive set.
+`evidence/rms-math-20260906T212318272243Z` completed all62warm calls covering31,744nonnegative finite binary16 encodings. `evidence/rms-math-exhaustive-analysis-20260906T2151Z.json` verifies nearest-half reciprocal of the observed roots, staged and whole-expression RMS inverse, ordinary split multiply/add and explicit DSD FMA. SDK sqrt is non-nearest for6,375inputs, always within1ULP of nearest; split/fused differ for20,832probe inputs. SDK `inv_f16` agrees with language division over these observed roots, not a universal reciprocal-domain proof. Negative zero and special values are outside this exhaustive set.
 
 The initial scalar-pointer `@fmach` compile failure remains in211916134945. The successful probe uses three one-element DSD operands, satisfying the compiler's intrinsic signature. This is target-math qualification, separate from the distributed HLS stage's application-level numerical and protocol audit.
 

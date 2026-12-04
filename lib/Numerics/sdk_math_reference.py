@@ -1,15 +1,33 @@
-"""Source-derived SDK2.10.1 IEEE-half math model; default non-contracted operators.
+"""Half-precision math results of the SDK 2.10.1 simulator, as measured.
 
-Derived from preserved math.csl and internal.csl definitions. Sqrt requires
-nonnegative finite half operands; exp/SiLU cover finite IEEE-half operands.
-Exact SDK approximation behavior does not imply standard all-domain accuracy.
-The SDK internal.fmac helper is an ordinary x+y*z expression, NOT @fmach.
+`runtime/measured/` holds the result of `math.sqrt_f16` for every nonnegative
+finite binary16 input and of `math.exp_f16` for every finite binary16 input,
+observed in simulator runs (see runtime/measured/README.md). The functions here
+look results up; they contain no library algorithm. The compiler needs the exact
+results for range proofs and for bit-exact expected outputs. A measured result
+does not imply standard accuracy: several thousand square roots and some
+exponentials differ from the correctly rounded value by one unit in the last place.
 """
 
 import math
 import struct
+from functools import lru_cache
 from binary16 import bits, quantize
 from frontend import check
+from source_tree import source_path
+
+FINITE = 0x7C00  # number of nonnegative finite binary16 encodings
+
+
+@lru_cache(maxsize=None)
+def _table(name, length):
+    data = source_path("measured/" + name).read_bytes()
+    check(len(data) == 2 * length, "complete measured table " + name)
+    return struct.unpack("<%dH" % length, data)
+
+
+def _value(word):
+    return struct.unpack("<e", struct.pack("<H", word))[0]
 
 
 def _half(value):
@@ -22,31 +40,11 @@ def _half(value):
     return rounded
 
 
-def _add_product(x, y, z):
-    return quantize(x + quantize(y * z))
-
-
 def sqrt_f16(value):
     value = _half(value)
     if value == 0:
         return value
-    mantissa, exponent = math.frexp(value)
-    exponent -= 1
-    normalized = quantize(mantissa * 2)
-    if exponent & 1:
-        exponent -= 1
-        normalized = quantize(normalized * 2)
-    guess_bits = 0x59BC - (bits(normalized) >> 1)
-    result = struct.unpack("<e", struct.pack("<H", guess_bits))[0]
-    z = quantize(-0.5 * normalized)
-    for _ in range(2):
-        square = quantize(result * result)
-        negative_error = _add_product(0.5, z, square)
-        result = _add_product(result, result, negative_error)
-    result = quantize(result * normalized)
-    negative_error = _add_product(-normalized, result, result)
-    result = _add_product(result, negative_error, -0.25)
-    return quantize(math.ldexp(result, exponent // 2))
+    return _value(_table("sqrt_f16.bin", FINITE)[bits(value)])
 
 
 def sqrt_reciprocal_f16(value):
@@ -77,29 +75,15 @@ def _half_result(value):
 
 
 def exp_f16(value):
-    """SDK exp over the observed finite binary16 domain; positive overflow is Inf."""
-    from float32 import f32
-
+    """Measured exponential over finite binary16; positive overflow is Inf."""
     value = float(value)
     check(
         math.isfinite(value) and quantize(value) == value,
         "SDK exp requires a finite binary16 operand",
     )
-    halfword = lambda word: struct.unpack("<e", struct.pack("<H", word))[0]
-    word = lambda value: struct.unpack("<f", struct.pack("<I", value))[0]
-    if value > halfword(0x498C):
-        return math.inf
-    if value < halfword(0xCC55):
-        return 0.0
-    n = round(f32(value * word(0x40B8AA3B)))
-    remainder = quantize(f32(value + f32(n * word(0xBE317218))))
-    half_poly = quantize(1 + quantize(0.5 * remainder))
-    poly = f32(1 + f32(half_poly * remainder))
-    j = n & 3
-    exponent = (n - j) >> 2
-    table = (0x3F800000, 0x3F9837F0, 0x3FB504F3, 0x3FD744FD)
-    expn = f32(math.ldexp(word(table[j]), exponent))
-    return _half_result(f32(expn * poly))
+    word = bits(value)
+    index = word if word < 0x8000 else FINITE + (word & 0x7FFF)
+    return _value(_table("exp_f16.bin", 2 * FINITE)[index])
 
 
 def exp_f16_nonpositive(value):
@@ -109,7 +93,7 @@ def exp_f16_nonpositive(value):
 
 
 def silu_f16(value):
-    """Original Prefill half expression, including signed zero and lost tails.
+    """The half expression x / (1 + exp(-x)), including signed zero and lost tails.
 
     Exact source arithmetic is not an all-domain standard-accuracy promise.
     """

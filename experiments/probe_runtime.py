@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 SIF = Path(
-    "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+    os.environ.get("PRAGMA_SDK_IMAGE", "")
 )
 SDK_HASH = "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d"
 
@@ -50,7 +50,7 @@ def execute(root, timeout=600):
         with (root / "sdk.log").open("w") as log:
             run_sdk(
                 [
-                    "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                    os.environ["PRAGMA_CS_PYTHON"],
                     str(root / "driver.py"),
                     "--worker",
                     str(root),

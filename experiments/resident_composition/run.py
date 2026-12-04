@@ -244,7 +244,7 @@ def main():
     with (device / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(device / "driver.py"),
                 "--worker",
                 str(device),

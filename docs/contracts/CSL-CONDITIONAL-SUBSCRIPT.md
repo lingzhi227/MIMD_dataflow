@@ -1,6 +1,6 @@
 # SDK 2.10.1 conditional subscript compiler diagnostic
 
-The pinned SDK image and compiler are unchanged. A generated MLP first failed parsing because `layout` was used as a variable name (fixed). Subsequent preserved builds failed inside `AstToCsl.cpp:162`, `toPointerType`, before execution.
+The pinned SDK image and compiler are unchanged. A generated MLP first failed parsing because `layout` was used as a variable name (fixed). Subsequent preserved builds failed in the compiler before execution.
 
 The isolated trigger is:
 
@@ -28,4 +28,4 @@ Evidence: `evidence/conditional-subscript-20260907T044450072235Z`, all inputs an
 
 Earlier pointer-conditional and DSD pointer-cast hypotheses did not fix the full program. Minimal array-pointer and many-pointer DSD controls both compile (`dsd-pointer-type-20260907T044049370820Z`). The first such probe omitted required channels and failed in the driver, so it is preserved as an inconclusive harness failure, not compiler evidence. No claim about all conditional subscripts or other SDK versions follows from this case.
 
-Reproduction uses the frozen driver in each fresh probe, not modifications to existing evidence. The report `evidence/conditional-subscript-sdk2101-review.json` links all provenance and output hashes. No external bug report has been sent.
+Reproduction uses the frozen driver in each fresh probe, not modifications to existing evidence. The report `evidence/conditional-subscript-sdk2101-review.json` links all provenance and output hashes.

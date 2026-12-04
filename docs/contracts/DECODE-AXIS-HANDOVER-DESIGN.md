@@ -25,20 +25,13 @@ algorithm into host-separated phases is a useful reference implementation, but
 its host latency must be measured and must not be hidden by summing only device
 cycle intervals. It is not automatically a suitable production implementation.
 
-## Resource facts from the installed SDK
+## Identifiers that host transfers need
 
-The pinned SDK image is
-`fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d`.
-The installed `<memcpy/sys_params>` has SHA256
-`e70159b986fd92a4f4a83a0a46abe209ce64ed45903ac8ccda9ca0c7a4ef47df`.
-Its default core-rectangle declarations reserve colors20–23, input/output
-queues0/1, local tasks24/27/28/30, and control tasks33/34/35/36/37/40.
-The actual WSE3 D2H implementation additionally derives and binds local task21
-from default D2H color21. The contract includes that implementation binding;
-24 is a conservative persistent-context reservation.
-`toolchain/sdk2101_resources.py` checks application collisions with these defaults.
-This is a versioned default-memcpy contract, not a universal allocator or proof
-that other imported libraries allocate nothing.
+`lib/Analysis/sdk2101_resources.py` lists the colors, queues and task identifiers that
+a program with the default host transfer of SDK 2.10.1 must leave alone, and checks an
+application's plan against it. The list comes from the tables in Cerebras' public
+examples and from compile probes, and is conservative. It is not a universal allocator
+or proof that other imported libraries allocate nothing.
 
 The present application uses colors5–9 and queues3–7. A future control plane
 could investigate queue2 and two distinct non-reserved colors. The resource
@@ -47,13 +40,10 @@ Those require compiler and runtime probes before use.
 
 ## SDK mechanisms to reuse first
 
-The installed `<collectives_2d/pe>` already coordinates operation completion with
-teardown and a blocked/activated lock task. Its root sends teardown control
-wavelets after broadcast data; reduction has a network-specific teardown state
-machine. This is a concrete SDK design reference, not a generic global barrier
-that can be inferred from a local callback. Existing resident-solver work in this
-repository also uses SDK collectives and records its queue reassociation limits
-in `RESIDENT-SOLVER-RESOURCES.md`.
+`<collectives_2d>` already coordinates the completion of an operation across a row or
+column. It is a design reference, not a generic global barrier that can be inferred
+from a local callback. Existing resident-solver work in this repository also uses the
+SDK collectives and records its queue limits in `RESIDENT-SOLVER-RESOURCES.md`.
 
 Before adding a new control protocol, evaluate whether a teardown-aware grouped
 collective or an SDK collective schedule can provide the required ownership

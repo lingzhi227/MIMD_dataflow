@@ -1,4 +1,4 @@
-from source_tree import source_path, logical_name
+from source_tree import source_path, logical_name, require
 """Cannon cyclic block contraction, retaining upstream skew and ring schedule."""
 
 from pathlib import Path
@@ -106,7 +106,7 @@ def pack(matrix, p, operand):
 
 def generate(s, dest):
     runtime = source_path("runtime")
-    code = (runtime / "cannon_pe.csl").read_text()
+    code = require(runtime / "cannon_pe.csl").read_text()
     if s["compute"] == "scalar":
         begin = code.index("fn compute_C() void {")
         end = code.index("\nfn send_A()", begin)
@@ -120,4 +120,4 @@ def generate(s, dest):
 """ + code[end:]
     dest = Path(dest)
     (dest / "pe.csl").write_text(code)
-    (dest / "layout.csl").write_text((runtime / "cannon_layout.csl").read_text())
+    (dest / "layout.csl").write_text(require(runtime / "cannon_layout.csl").read_text())

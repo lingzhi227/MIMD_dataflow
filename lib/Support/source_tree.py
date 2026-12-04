@@ -38,6 +38,26 @@ def source_path(name):
     return root / mapping[name]
 
 
+def assembled(path):
+    """True for a runtime file that tools/prepare_external.py writes."""
+    current = checkout()
+    if current is None:
+        return False
+    root, _ = current
+    names = json.loads((root / "hls-layout.json").read_text())["assembled_sources"]
+    return Path(path).resolve() in [(root / n).resolve() for n in names]
+
+
+def require(path):
+    """Say how to obtain an assembled runtime file that is not there yet."""
+    if not Path(path).is_file() and assembled(path):
+        raise FileNotFoundError(
+            str(path)
+            + " is not distributed with this repository; run tools/prepare_external.py"
+        )
+    return path
+
+
 def logical_name(path):
     path = Path(path).resolve()
     current = checkout()

@@ -1,4 +1,4 @@
-"""Execute pinned SDK f32 sqrt/exp and range-reduction casts on boundary samples."""
+"""Run the SDK f32 square root and exponential on boundary and sample inputs."""
 
 from pathlib import Path as _BootstrapPath
 import sys as _bootstrap_sys
@@ -27,7 +27,7 @@ def prepare(exp_limit=80):
         )
     )
     root.mkdir()
-    names = ["sqrt_value", "exp_value", "cast_value"]
+    names = ["sqrt_value", "exp_value"]
     exports = "".join('@export_name("' + n + '",[*]f32,true);' for n in names)
     (root / "layout.csl").write_text(
         'const memcpy=@import_module("<memcpy/get_params>",.{.width=1,.height=1});\nlayout {@set_rectangle(1,1);@set_tile_code(0,0,"pe.csl",.{.memcpy_params=memcpy.get_params(0)});@export_name("sx",[*]f16,true);@export_name("ex",[*]f16,true);'
@@ -37,9 +37,9 @@ def prepare(exp_limit=80):
     pe = """param memcpy_params;
 const sys=@import_module("<memcpy/memcpy>",memcpy_params);const math=@import_module("<math>");
 var sx=@zeros([1024]f16);var ex=@zeros([1024]f16);var progress=@zeros([1]u16);
-var sqrt_value=@zeros([256]f32);var exp_value=@zeros([256]f32);var cast_value=@zeros([256]f32);
+var sqrt_value=@zeros([256]f32);var exp_value=@zeros([256]f32);
 fn decode(a:[*]f16,i:i16) f32 {var word:u32=0;for(@range(i16,4)) |j| {word|=@as(u32,a[4*i+j])<<@as(u16,8*j);}return @bitcast(f32,word);}
-fn main() void {for(@range(i16,256)) |i| {const x=decode(&sx,i);const z=decode(&ex,i);sqrt_value[i]=math.sqrt_f32(x);exp_value[i]=math.exp_f32(z);cast_value[i]=@as(f32,@as(i16,z*@bitcast(f32,@as(u32,0x40b8aa3b))));}progress[0]+=1;sys.unblock_cmd_stream();}
+fn main() void {for(@range(i16,256)) |i| {const x=decode(&sx,i);const z=decode(&ex,i);sqrt_value[i]=math.sqrt_f32(x);exp_value[i]=math.exp_f32(z);}progress[0]+=1;sys.unblock_cmd_stream();}
 var sp:[*]f16=&sx;var ep:[*]f16=&ex;var pp:[*]u16=&progress;
 comptime {@export_symbol(sp,"sx");@export_symbol(ep,"ex");@export_symbol(pp,"progress");@export_symbol(main);}
 """
@@ -102,7 +102,6 @@ comptime {@export_symbol(sp,"sx");@export_symbol(ep,"ex");@export_symbol(pp,"pro
                     ex=1024,
                     sqrt_value=256,
                     exp_value=256,
-                    cast_value=256,
                     progress=1,
                 ),
                 output_word_bits={n: 32 for n in names},
@@ -170,9 +169,6 @@ def analyze(root):
     sr = float(np.max(np.abs(a / np.sqrt(x) - 1)))
     er = float(np.max(np.abs(b / np.exp(z) - 1)))
     assert sr <= 2**-16 and er <= 2e-6 and np.all(b > 0) and np.all(np.isfinite(a))
-    c = np.array([0x40B8AA3B], np.uint32).view(np.float32)[0]
-    expected = np.trunc(np.float32(z) * c).astype(np.float32)
-    np.testing.assert_array_equal(values("cast_value"), expected)
     assert np.all(b[z == 0] == 1)
     out = root / "review.json"
     assert not out.exists()
@@ -184,7 +180,6 @@ def analyze(root):
                 exp_samples=len(z),
                 sqrt_max_relative_error=sr,
                 exp_max_relative_error=er,
-                truncating_cast_exact=True,
                 scope="Actual SDK boundary/sample observations, not exhaustive binary32 domain proof.",
                 results_sha256=sha(root / "results.json"),
             ),

@@ -1,18 +1,15 @@
-# Source selection and packaging policy
+# What this repository contains, and what it leaves out
 
-This release selects the active `csl-hls/ports` implementation rather than copying earlier prototype trees or the entire experiment workspace. The selected implementation is now organized by compiler responsibility, runtime, tools and benchmark domain. `hls-layout.json` records old-to-new paths; frozen execution bundles retain their established internal structure.
+**Contained:** the compiler, the public C++ headers, the CSL runtime modules, 148 algorithm profiles (`hls.cpp` and `PORT.json`), unit tests with the numerical fixtures they read, research scripts, the algorithm contracts, the status index with its qualification and failure reports, three examples of generated CSL, and source trees of other projects whose license allows it ([THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
 
-Included: compiler/frontend source, public C++ headers, CSL runtime libraries, profile `hls.cpp` and `PORT.json` files, small attributed upstream source trees, numerical fixtures, tests, research comparison tools, detailed algorithm contracts, the captured status/catalog, selected qualification/failure reports and three representative generated CSL outputs.
+**Left out:**
 
-Excluded: earlier compiler prototypes, SDK images and executables, credentials, build caches, full repeated run snapshots, binary device artifacts and simulator traces. Selected historical tensor results required by regression tests are explicitly included under tests/fixtures/history. Full original runs and failures remain in the development workspace. Selected reports may name excluded paths. No omitted artifact is silently regenerated and presented as original evidence.
+- The Cerebras SDK: images, tools, documentation and library source. Generated programs import the libraries from your installation.
+- Sources of other projects without a license. Where our modules modify such a file, or a file of the SDK, [runtime/external](../runtime/external/README.md) has a recipe that assembles ours from your copy.
+- Full build bundles, device artifacts, simulator traces, compiled binaries and the work log of the development period. They are in a private archive. Reports may name paths there; those paths describe the original run. No omitted artifact is regenerated and presented as original evidence.
 
-English README, architecture, status, reproduction and validation pages are the supported reader entry points. Most detailed contracts were already English. The original mixed-language development log is isolated under `archive/` for provenance, not used as the current user guide. Historical contract measurements remain dated and may describe earlier milestones; the release status takes precedence for aggregate counts.
+Fixtures under `tests/fixtures/` are unchanged bytes of recorded runs; `HISTORICAL-WITNESSES.json` maps them to their original paths and hashes.
 
-Release-only edits: source-directory refactoring and explicit asset/import resolution; English documentation and navigation; relocations of small historical test witnesses into `tests/fixtures/`; explicit SDK image/wrapper environment variables in the runner; generated release manifests and checks. Kernel algorithms and numerical tolerances are not changed for packaging.
+`python release/check_public.py` checks the tracked files before a push: no byte-identical copy of a file that may not be redistributed, no key-like strings, no local paths outside recorded evidence. With `--sdk-libs` it also compares long passages with your SDK installation.
 
-`MANIFEST.json` hashes all tracked payload files other than itself. `verify_manifest.py` checks their integrity. These are release payload hashes, not a replacement for original device execution manifests. The prior GitHub tree is preserved as the parent commit of the replacement.
-
-
-September 8 update: test-dependent historical witnesses now live under `tests/fixtures/history/`. This is a selected regression dataset, including some frozen implementations and numerical results required by tests, rather than the full development archive. Original path/hash mappings are retained in `HISTORICAL-WITNESSES.json`; fixtures are unchanged bytes. Existing generated examples remain provenance-bound historical examples, not silently regenerated current outputs.
-
-One frozen-auditor regression retains its manifest-bound native CPU executables as hash witnesses. The test verifies their bytes; it does not execute those historical binaries. Fresh native tests compile their own executables. SDK binaries remain excluded.
+Checks at each publication: [2026-12-04](CHECKS-20261204.md), [2026-09-08, refactor](CHECKS.md), [2026-09-08, snapshot](CHECKS-20260908-SNAPSHOT.md), [2026-09-07](CHECKS-20260907.md). The older pages describe the earlier layouts; commits they name are in the private archive.

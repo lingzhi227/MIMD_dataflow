@@ -79,7 +79,7 @@ comptime {@export_symbol(ip,"input");@export_symbol(vp,"value");@export_symbol(n
         json.dumps(
             dict(
                 scope="All 31744 nonnegative finite half encodings including +0, 8 PEs, two changed warm calls. SDK positive exp, original half SiLU for both signs, and a nonpositive-exp alternative for negative SiLU. Raw half output bits include overflow/signed zero; no HLS application qualification.",
-                sdk_math_source_hash=sha(ROOT / "third_party/references/sdk-math-2.10.1/math.csl"),
+                sdk="2.10.1",
                 files={
                     str(f.relative_to(root)): sha(f)
                     for f in root.iterdir()

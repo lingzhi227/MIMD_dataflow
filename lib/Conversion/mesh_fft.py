@@ -1,4 +1,4 @@
-from source_tree import source_path, logical_name
+from source_tree import source_path, logical_name, require
 """Typed C2C pencil FFT using the SDK's native three-transform/four-transpose engine."""
 
 import copy
@@ -102,15 +102,15 @@ def plan(m, partitions=1):
     )
     stages = [
         dict(kind="local_fft", axis="z"),
-        dict(kind="transpose", vertical=False, next_vertical=True),
+        dict(kind="transpose", vertical=False),
         dict(kind="local_fft", axis="x"),
-        dict(kind="transpose", vertical=True, next_vertical=True),
+        dict(kind="transpose", vertical=True),
         dict(kind="local_fft", axis="y"),
     ]
     if restore:
         stages += [
-            dict(kind="transpose", vertical=True, next_vertical=False),
-            dict(kind="transpose", vertical=False, next_vertical=False),
+            dict(kind="transpose", vertical=True),
+            dict(kind="transpose", vertical=False),
         ]
     return dict(
         result_layout=d["result"],
@@ -131,9 +131,7 @@ def plan(m, partitions=1):
         stages=stages,
         resources=dict(
             colors=[4, 5, 6, 7],
-            active_transpose_colors=[4, 5],
-            color_contract="four SDK API slots conservatively reserved; transpose uses first two exclusively across dynamic route/teardown phases",
-            control_wavelets=["SWITCH_ADV", "TEARDOWN"],
+            color_contract="all four colors given to the SDK transform stay reserved until its completion callback",
             input_queues=[2, 4],
             output_queues=[3, 5],
             local_tasks=[11, 12, 13],
@@ -234,7 +232,7 @@ def twiddles(n):
 
 
 def phase_reference(x, s):
-    """Logical storage-axis transforms and permutations from the actual SDK driver."""
+    """Logical storage-axis transforms and permutations after each stage."""
     phases = []
     v = x
     fn = np.fft.ifft if s["transform"]["direction"] == "inverse" else np.fft.fft
@@ -267,20 +265,26 @@ TEMPLATES = {
 
 
 def source_text(s, name):
-    text = (source_path("runtime") / TEMPLATES[name]).read_text()
+    text = require(source_path("runtime") / TEMPLATES[name]).read_text()
     if name == "pe.csl":
         text = text.replace(
             "@OBSERVED_PARAMETER@",
             (
                 ".observer=observe,.restore_layout=restore_layout,"
-                if s["instrumentation"] == "sampled"
-                or s["result_layout"] == "transposed_pencils"
+                if uses_driver(s)
                 else ""
             ),
         )
     return text
 
 
+def uses_driver(s):
+    """Only stage observation and early completion need our edit of the SDK driver."""
+    return s["instrumentation"] == "sampled" or s["result_layout"] == "transposed_pencils"
+
+
 def generate(s, dest):
     for name in TEMPLATES:
+        if name == "fft_driver.csl" and not uses_driver(s):
+            continue
         (Path(dest) / name).write_text(source_text(s, name))

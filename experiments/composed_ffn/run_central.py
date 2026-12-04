@@ -27,13 +27,13 @@ def run(root, timeout):
     assert not controller.exists()
     shutil.copy2(__file__, controller)
     image = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     with image.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     assert digest == "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d"
     cmd = [
-        "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+        os.environ["PRAGMA_CS_PYTHON"],
         str(root / "implementation/sdk.py"),
         str(root),
     ]

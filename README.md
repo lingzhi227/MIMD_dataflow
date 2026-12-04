@@ -183,6 +183,7 @@ The compiler and host orchestration are principally Python; user programs and na
 | [include/pragma/](include/pragma/) | Public C++ tensor interfaces and HLS annotations | Reading or writing a supported HLS program |
 | [lib/](lib/README.md) | Frontend, typed IR, analyses, transformations, CSL lowering, SDK bindings, numerical references and diagnostics | Studying how the compiler works |
 | [runtime/csl/](runtime/csl/) | Reusable device math, communication, layouts and PE controllers | Studying actual CSL implementation |
+| [runtime/external/](runtime/external/README.md) | Recipes for runtime files that are assembled on your machine | Running the Cannon, LU, QR or observed FFT profiles |
 | [runtime/native/](runtime/native/) | C++ support for host execution of HLS programs | Understanding the native reference path |
 | [tools/](tools/README.md) | Compile, run-profile and inspect entry points | Using the toolchain |
 | [examples/](examples/README.md) | Tutorials and selected generated CSL for reading | Learning the input-to-output workflow |
@@ -192,7 +193,6 @@ The compiler and host orchestration are principally Python; user programs and na
 | [docs/](docs/REPOSITORY-LAYOUT.md) | Architecture, reproduction instructions and numerical/resource contracts | Understanding design decisions and restrictions |
 | [experiments/](experiments/) | Research probes and source comparisons | Examining an investigated behavior; qualification varies |
 | [third_party/](third_party/README.md) | Preserved upstream sources and reference extracts | Checking provenance and comparison baselines |
-| [archive/](archive/README.md) | Original development chronology | Reading detailed historical work notes |
 | [release/](release/SELECTION.md) | Publication selection, file hashes, migration audit and release checks | Auditing this packaged snapshot |
 | [scripts/authoring/](scripts/authoring/) | Profile-authoring utilities | Maintaining benchmark definitions |
 | `build/` (generated, ignored) | Fresh execution bundles, emitted CSL and run reports | Inspecting your own local build |
@@ -205,6 +205,7 @@ Dates below follow the recorded qualification identifiers or publication history
 
 | Date | Completed milestone | Evidence and limits |
 | --- | --- | --- |
+| 2026-12-04 | Removed files that may not be redistributed: SDK library source, sources without a license, and full copies of old build bundles. The compiler uses measured tables instead of a model of the SDK's half-precision math; they agree on all 95,232 finite inputs. | [What changed and how it was checked](release/CHECKS-20261204.md). No algorithm change; the recorded simulator results are unchanged. |
 | 2026-09-10 | Added the survey's finite event-protocol IR, exhaustive interleaving checker and exact mapping/FFT witnesses; completed one bounded SUMMA SDK run. | [Research note and frozen evidence](docs/research/spatial-contracts.md): 131-state/202-transition normal protocol, intentional unsafe/deadlock witnesses, and 16,384 final plus 65,536 intermediate SDK observations for the supplied batches. Existing CSL generation reused; no full-catalogue or cross-backend claim. |
 | 2026-09-10 | Expanded the research background and CUDA-to-spatial comparison; organized design, repository guide and reverse-chronological evidence. | Documentation update only; no new algorithm qualification or simulator execution. |
 | 2026-09-08 | Separated compiler, runtime, tools, benchmarks and validation into the current directory structure. | [Refactor checks](release/CHECKS.md): 338 regression tests; 4,168 moved files retained identical Git blobs. Selected code-generation comparisons cover MLP and the 25-/35-node graphs. No fresh SDK runs for the refactor. |
@@ -215,7 +216,7 @@ Dates below follow the recorded qualification identifiers or publication history
 | 2026-09-07 | Qualified batched RMS normalization, normalized QKV and normalized UP/GATE subgraphs. | [RMS report](validation/evidence/qualification-20260907T161741173353Z.json), [QKV report](validation/evidence/qualification-20260907T182741945418Z.json), [UP/GATE report](validation/evidence/qualification-20260907T185614692044Z.json). Bounded decode-layout components. |
 | 2026-09-07 | Qualified mixed-precision input attention and progressively larger resident attention/FFN tails. | [Mixed-attention report](validation/evidence/qualification-20260907T152814610270Z.json) and [profile index](validation/STATUS.md). Includes normalized FFN, 17-node output tails and 23-node supplied-Q/K/V attention tails; single-head, unmasked scope. |
 | 2026-09-07 | Qualified resident attention, gated MLP and projection/residual/RMS graphs; added blocked half accumulation with f32 merging for larger MLP cases. | [Attention report](validation/evidence/qualification-20260907T035216748909Z.json), [blocked MLP report](validation/evidence/qualification-20260907T072500004338Z.json), [projection report](validation/evidence/qualification-20260907T074658560657Z.json). Precision policies and earlier numerical failures remain explicit. |
-| 2026-09-07 | Published the first curated Pragma implementation with 122 recorded qualified profiles. | [Initial publication](https://github.com/lingzhi227/MIMD_dataflow/commit/063da29) and [release checks](release/CHECKS-20260907.md). Later additions bring the captured count to 141. |
+| 2026-09-07 | Published the first curated Pragma implementation with 122 recorded qualified profiles. | [Release checks](release/CHECKS-20260907.md). Later additions bring the captured count to 141. |
 | 2026-09-06 | Qualified distributed matrix products, factorizations, sparse products, reductions and iterative solvers, plus source-distinct Cannon and half two-hop contraction profiles. | [Profile index](validation/STATUS.md): GEMV, SUMMA/GEMM, Cholesky, no-pivot LU, Givens QR, SpMV, DOT/Norm, CG, Jacobi-PCG, BiCGStab and power iteration. Each has its own size, input and output restrictions. |
 
 The broader catalog also includes FFT, elementary inference operators and limited stencil/application fragments. Use the [benchmark map](benchmarks/README.md) to find their sources and the [qualification index](validation/STATUS.md) to determine what actually passed. Directory presence alone is not proof of completion.

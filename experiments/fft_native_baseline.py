@@ -131,7 +131,7 @@ def main():
         read(b / "schedule.json").get("result_layout", "input_layout") == "input_layout"
     ), "Original SDK control restores the input layout"
     sif = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     with sif.open("rb") as stream:
         sdk_digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -191,7 +191,7 @@ layout {@set_rectangle(P,P);helper.FFT_kernel(@as(u16,P),N,f32);}
     with (root / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(root / "driver.py"),
                 str(root),
                 "--worker",

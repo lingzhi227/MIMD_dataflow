@@ -229,7 +229,7 @@ report = dict(
 )
 try:
     sif = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     with sif.open("rb") as stream:
         report["sdk_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -247,7 +247,7 @@ try:
     with (root / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(root / "implementation/sdk.py"),
                 str(root),
             ],

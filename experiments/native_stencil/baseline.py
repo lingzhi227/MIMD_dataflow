@@ -280,7 +280,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("--block", type=int, default=32)
-    p.add_argument("--sdk", default="/home/lingzhi/cerebras/sdk/2.10.1/cs_python")
+    p.add_argument("--sdk", default=os.environ.get("PRAGMA_CS_PYTHON"))
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--worker", action="store_true")
     p.add_argument("--audit", action="store_true")

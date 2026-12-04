@@ -37,7 +37,7 @@ env = dict(
 with (out / "sdk.log").open("w") as log:
     subprocess.run(
         [
-            "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+            os.environ["PRAGMA_CS_PYTHON"],
             str(out / "implementation/sdk.py"),
             str(out),
         ],

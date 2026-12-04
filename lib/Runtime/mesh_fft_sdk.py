@@ -14,6 +14,7 @@ from mesh_fft import (
     plan,
     TEMPLATES,
     source_text,
+    uses_driver,
     phase_reference,
     phase_samples,
     logical_output,
@@ -195,6 +196,8 @@ def audit(root):
     b = read(root, "batches.json")
     check(plan(m) == s, "FFT schedule provenance")
     for name, t in TEMPLATES.items():
+        if name == "fft_driver.csl" and not uses_driver(s):
+            continue
         check(
             (root / name).read_text() == source_text(s, name),
             "FFT generated source " + name,

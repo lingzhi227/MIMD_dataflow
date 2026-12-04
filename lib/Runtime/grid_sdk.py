@@ -1,6 +1,6 @@
 """SDK binding: one resident region per pencil, neighbor ports, initial/final IO only."""
 
-import json, os
+import json, os, shutil
 from pathlib import Path
 import numpy as np
 from cerebras.sdk.runtime.sdkruntimepybind import (
@@ -84,7 +84,7 @@ def run(root):
     print("GRID SDK COMPILE START", len(s["nodes"]), "PEs", flush=True)
     artifact = layout.compile(
         out_prefix="out",
-        cslc_prefix="/cb/toolchains/cslang/rel-sdk-2.10.0/202604012315-1813-1394a6ea",
+        cslc_prefix=str(Path(shutil.which("cslc")).resolve().parents[1]),
     )
     print("GRID SDK COMPILE PASS", flush=True)
     runner = SdkRuntime(artifact, platform, memcpy_required=False)

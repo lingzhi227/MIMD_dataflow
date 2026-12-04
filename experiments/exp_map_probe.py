@@ -88,9 +88,7 @@ comptime {@export_symbol(ip,"input");@export_symbol(sp,"scalar");@export_symbol(
         json.dumps(
             dict(
                 scope="Same512half operands perPE,8PEs,3warmcalls. Explicitloop then@map using identical SDKmath helper; timestamps bracket each. Microbenchmark only, not application speedup.",
-                sdk_math_source_sha256=sha(
-                    ROOT / "third_party/references/sdk-math-2.10.1/math.csl"
-                ),
+                sdk="2.10.1",
                 files={
                     str(f.relative_to(root)): sha(f)
                     for f in root.iterdir()

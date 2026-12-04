@@ -142,7 +142,7 @@ def main(bundle):
         (out / name).write_text(code)
     shutil.copy2(__file__, out / "driver.py")
     sif = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     sdksha = sha(sif)
     assert sdksha == "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d"
@@ -158,7 +158,7 @@ def main(bundle):
     with (out / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(out / "driver.py"),
                 "--worker",
                 str(out),

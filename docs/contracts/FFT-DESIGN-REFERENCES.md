@@ -1,6 +1,6 @@
 # FFT interface and dataflow references
 
-The executable foundation is the actual SDK2.10.1 FFT/transpose library, with preserved source hashes under `references/sdk-fft-2.10.1`. The HLS frontend chooses numerical semantics and output ownership; it does not implement an FPGA circuit backend.
+The executable foundation is the actual SDK2.10.1 FFT/transpose library. The HLS frontend chooses numerical semantics and output ownership; it does not implement an FPGA circuit backend.
 
 [FFTW's transposed-distribution interface](https://www.fftw.org/fftw3_doc/Transposed-distributions.html) explicitly permits transposed output to omit a final redistribution. This supports offering output ownership as a performance choice. Our two-dimensional PE-pencil distribution and physical axes differ from FFTW's MPI distribution; the APIs and layouts are not claimed compatible.
 
@@ -14,6 +14,6 @@ The already downloaded AMD reference manifest (archive reference: `../../referen
 
 `result=input_layout` keeps the current SDK behavior, including two final transposes that restore input ownership. `result=transposed_pencils` stops after the third local FFT, with physical axes `[x,z,y]`; host gathering only permutes layout back to logical `[y,x,z]`, without computing an FFT. A future resident consumer could use that declared physical ownership directly. Transposed-input/resident forward-inverse composition is not implemented.
 
-The optional controller adapter changes only observer callbacks and early completion; FFT arithmetic and both required transposes remain SDK modules. The original SDK resets routes and teardown bookkeeping at each transpose_start; next_vertical_mode is assigned but unread in this pinned implementation. Warm re-entry must be tested rather than inferred. See `evidence/fft-driver-source-diff.txt`. The32³/8x8 transposed-output bundle195708248348 now passes six warm SDK calls, all five sampled stages, and exact logical device-bit comparison with restored output. Matched sampled max-local cycles are202532versus224046; no hardware or host-gather speedup is claimed.
+The optional controller adapter changes only observer callbacks and early completion; FFT arithmetic and both required transposes remain SDK modules. Warm re-entry must be tested rather than inferred. The32³/8x8 transposed-output bundle195708248348 now passes six warm SDK calls, all five sampled stages, and exact logical device-bit comparison with restored output. Matched sampled max-local cycles are202532versus224046; no hardware or host-gather speedup is claimed.
 
 > Archive references name original artifacts outside this curated checkout; see the release selection policy.

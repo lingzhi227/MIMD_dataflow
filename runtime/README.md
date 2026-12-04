@@ -1,7 +1,9 @@
 # Runtime libraries
 
-- [csl/](csl/): reusable CSL local math, collective adapters, routes, layouts and PE controllers.
-- [native/](native/): C++ support used to execute HLS programs on the host for reference checks.
-- Python SDK host bindings are separately located in [lib/Runtime/](../lib/Runtime/).
+- [csl/](csl/): CSL modules that generated programs use: local math, collectives, routes, layouts and PE controllers.
+- [external/](external/README.md): recipes for seven modules whose base text may not be redistributed.
+- [measured/](measured/README.md): the SDK's half-precision square root and exponential, measured for every finite input.
+- [native/](native/): C++ support that runs HLS programs on the host for reference checks.
+- The Python bindings to the SDK are in [lib/Runtime/](../lib/Runtime/).
 
-CSL module filenames and import relationships are retained to preserve generated-code behavior. Resource ownership, buffer lifetime and completion callbacks remain part of each library's contract. SDK binaries are external dependencies.
+Resource ownership, buffer lifetime and completion callbacks are part of each library's contract. The Cerebras SDK itself is a separate installation.

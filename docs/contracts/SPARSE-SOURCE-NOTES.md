@@ -55,10 +55,9 @@ compiler/runtime or SDK success claim.
 ## Observed SDK2.10.1 incompatibility (2026-09-06)
 
 Actual HLS512 compile `run-20260906T113521593969Z` failed because the original
-input queue1 allocation collides with `<memcpy/wse3/memcpy>`'s RXCOMMAND.
-The installed SDK source at its diagnostic path confirms input command queue1,
-output command queue1 and the runtime H2D input queue0 configuration. This
-supersedes any assumption that the original example's queue list works unchanged.
+input queue1 allocation collides with a queue of the host transfer library.
+The host transfer of this SDK version needs input queues 0 and 1 and output
+queue 1. This supersedes any assumption that the original example's queue list works unchanged.
 The adaptation moves RX_SOUTH to input2, retaining output2 in the separate output
 bank; compilation and execution of that correction are still pending. Allreduce
 keeps queue5, other SpMV receives4/6/7 and sends2/3 remain unchanged.

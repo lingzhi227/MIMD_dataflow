@@ -255,7 +255,7 @@ var ptr_timing: [*]u16 = &timing;
     shutil.copyfile(ROOT / "lib" / checker, out / "numerical_checker.py")
     shutil.copyfile(ROOT / "lib/Frontend/frontend.py", out / "frontend.py")
     sdk_image = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     image_hash = hashlib.file_digest(sdk_image.open("rb"), "sha256").hexdigest()
     if image_hash != "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d":
@@ -294,7 +294,7 @@ var ptr_timing: [*]u16 = &timing;
     with (out / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(out / "driver.py"),
                 "--worker",
                 str(out),

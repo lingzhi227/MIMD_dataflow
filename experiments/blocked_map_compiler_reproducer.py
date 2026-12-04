@@ -7,6 +7,8 @@ _bootstrap_sys.path.insert(0, str(_bootstrap_root / "tools"))
 from bootstrap import configure, repository_root
 configure(_bootstrap_root)
 
+import os
+
 
 import datetime, json, hashlib, shutil
 from pathlib import Path
@@ -73,13 +75,13 @@ r=subprocess.run(json.loads((root/'command.json').read_text()))
 from pathlib import Path
 root=Path(__file__).resolve().parent
 for name,digest in json.loads((root/'provenance.json').read_text())['files'].items():assert hashlib.sha256((root/name).read_bytes()).hexdigest()==digest
-sif=Path('/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif')
+sif=Path(os.environ["PRAGMA_SDK_IMAGE"])
 with sif.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
 assert digest=='fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d'
 reports={}
 for variant in ('mapped','indexed'):
  dest=root/variant;assert not (dest/'compiler.log').exists()
- with (dest/'compiler.log').open('w') as log:subprocess.run(['/home/lingzhi/cerebras/sdk/2.10.1/cs_python',str(root/'worker.py'),str(dest)],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=180)
+ with (dest/'compiler.log').open('w') as log:subprocess.run([os.environ["PRAGMA_CS_PYTHON"],str(root/'worker.py'),str(dest)],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=180)
  reports[variant]=json.loads((dest/'compiler-result.json').read_text())
  reports[variant]['log_sha256']=hashlib.sha256((dest/'compiler.log').read_bytes()).hexdigest()
 (root/'review.json').write_text(json.dumps(dict(scope='One PE 2x4x2 block2 compiler isolation only; no simulator or numerical execution',sdk_sha256=digest,variants=reports),indent=2)+'\\n')

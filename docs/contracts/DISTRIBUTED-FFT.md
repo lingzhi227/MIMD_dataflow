@@ -30,11 +30,11 @@ Both output paths have the same numerical transform. The chosen ownership is exp
 
 The default counter-only, input-layout PE imports `<kernels/fft/fft3d>` directly. Sampled execution and the optional transposed-output policy use a small source-derived controller adapter. SDK butterfly arithmetic, DSD/DSR instructions, local pencil gather/scatter and transpose tasks/routes are unchanged. The wrapper adapts the official `fft3d_rpc` entry/completion interface for a compile-time direction and normalization. The layout uses SDK `get_params` boundary roles and official memcpy parameters.
 
-Actual SDK2.10.1 source executes local z FFT, horizontal transpose, local x FFT, vertical transpose, local y FFT, vertical transpose, horizontal transpose. The last two transposes restore the input pencil ownership without additional FFTs. `transpose_start` arguments are `vertical,next_vertical`; the second boolean is assigned to next_vertical_mode but is not read in this pinned SDK module. Actual route orientation is reset at each transpose_start by initialize_filters using vertical_mode. Public documentation's description of three transposes must not override this implementation.
+The observed sequence is local z FFT, horizontal transpose, local x FFT, vertical transpose, local y FFT, vertical transpose, horizontal transpose. The last two transposes restore the input pencil ownership without additional FFTs.
 
 Each PE owns `T*T` pencils of lengthN, whereT=N/P. The scalar offset is `2*(z*T*T+(y%T)*T+x%T)+component`. Positive-sine twiddles follow the pinned SDK benchmark. SDK normalization enum is backward0/ortho1/forward2; direction is forward0/inverse1. The 3D layout uses f16=0/f32=1, unlike an older README description.
 
-Host X is a stable exported pointer. The SDK supports the in-place X/X call used by its own RPC wrapper; its output argument is currently unused. X, N-element auxiliary storage and library workspaces live for the entire async call. A completed callback resets the private transpose counter. The next host launch and buffer reuse must follow that callback; aborting a call does not provide a warm-recovery contract and requires runtime recreation.
+Host X is a stable exported pointer, used for input and output. X, the N-element auxiliary storage and the library workspaces live for the entire async call. The next host launch and buffer reuse must follow that callback; aborting a call does not provide a warm-recovery contract and requires runtime recreation.
 
 Resources include colors4–7, input queues2/4, output queues3/5, local tasks11–13, microthreads2/3, DSR1–3 in applicable banks, XDSR0 and scalar registers0–2. SRAM planning includes both the input/output array and the same-sized SDK transpose workspace, FFT/twiddle/auxiliary buffers and a conservative code/stack reserve. Linked ELF allocation must still be checked after compilation; reserve is not a stack measurement.
 
@@ -46,9 +46,9 @@ The public SDK interface offers a final callback, not internal phase hooks. Coun
 
 The fixed accuracy screen requires relative L2 error<=2e-5 and max error<=3e-5 times the original reference peak. Zero transforms require exact zero. Runtime completion, numerical accuracy, internal-stage coverage, simulator local-interval performance and hardware performance are separate evidence levels.
 
-Initial compiler failure `190911521275` is preserved: textual boolean `inverse:false` in `--params` caused a compiler APInt assertion. The adapter now transports an integer direction flag. No numerical tolerance or fixture was changed to resolve this interface failure.
+Initial compiler failure `190911521275` is preserved: textual boolean `inverse:false` in `--params` was rejected by the compiler. The adapter now transports an integer direction flag. No numerical tolerance or fixture was changed to resolve this interface failure.
 
-SDK reference files and exact SIF/source hashes are preserved read-only in `references/sdk-fft-2.10.1/PROVENANCE.json`. They are review material, not a redistribution license grant. Qualified bundles and matched controls are listed below; larger and distinct-layout followups remain separate evidence.
+The SDK library is not distributed here. Our edit of its control driver is stored as a recipe of 15 added lines and is applied to your own SDK copy by `tools/prepare_external.py`; only the sampled mode and the transposed output need it. Qualified bundles and matched controls are listed below; larger and distinct-layout followups remain separate evidence.
 
 ## Optional sampled driver adapter
 
@@ -72,7 +72,7 @@ Device roundtrip `192237389726` consumes the exact six outputs from forward `191
 
 ### Dynamic route ownership
 
-The public driver accepts four color slots4–7, which this lowering conservatively reserves. The actual transpose module uses the first two (4/5) for opposing streams, including SWITCH_ADV control wavelets and TEARDOWN handlers. Its initialize_filters resets routes from the current vertical_mode on each call; next_vertical_mode is assigned but unused in the pinned source. These colors and their queue/handler state remain exclusively owned through completion of the selected transpose schedule; another region operation may not interleave on them merely because a transient queue snapshot is empty. Internal control payloads have not been individually traced in the current sampled evidence.
+The SDK transform accepts four colors. This lowering gives it 4–7 and treats all of them, with their queues, as exclusively owned until the completion callback; another region operation may not interleave on them merely because a transient queue snapshot is empty.
 
 The FFT input-magnitude bound is independent of signed16-bit descriptor extents. It may be an integer up to2³¹−1 under this bounded N≤64 profile; all inputs remain finite f32. This admits large unnormalized spectra as inverse inputs (a64³ unit wave has peak262144). Authoring derives a sufficient bound from supplied data instead of imposing32767 on spectral values. Address, descriptor and SRAM limits remain separately checked.
 

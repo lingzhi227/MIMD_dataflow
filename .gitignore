@@ -8,3 +8,12 @@ build/
 *.sif
 *.elf
 simfab_traces/
+
+# Assembled by tools/prepare_external.py from sources that are not distributed here.
+runtime/csl/fft_driver.csl
+runtime/csl/cannon_layout.csl
+runtime/csl/cannon_pe.csl
+runtime/csl/mesh_lu_layout.csl
+runtime/csl/mesh_lu_pe.csl
+runtime/csl/mesh_qr_pe.csl
+runtime/csl/mesh_qr_layout.csl

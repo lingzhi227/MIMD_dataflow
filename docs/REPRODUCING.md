@@ -14,6 +14,12 @@ Profile keys are listed in [the qualification index](../validation/STATUS.md). `
 
 The runner executes native C++, builds and checks typed IR, plans resources, emits CSL and verifies its frozen snapshot. Generated runs and reports go to `build/runs/` and `build/reports/`, respectively. Native success does not imply SDK execution.
 
+A few profiles (Cannon, LU, QR, and the FFT with stage observation or transposed output) need runtime files that are assembled on your machine from sources that this repository may not contain; their tests are skipped until then. See [runtime/external](../runtime/external/README.md):
+
+```sh
+python tools/prepare_external.py --sdk-image "$PRAGMA_SDK_IMAGE" --fetch-matrix-algorithms
+```
+
 ## SDK execution
 
 Install SDK 2.10.1 separately through your Cerebras access and configure the image and wrapper paths:
@@ -22,6 +28,12 @@ Install SDK 2.10.1 separately through your Cerebras access and configure the ima
 export PRAGMA_SDK_IMAGE=/absolute/path/to/sdk-2.10.1.sif
 export PRAGMA_CS_PYTHON=/absolute/path/to/cs_python
 python tools/run_profiles.py --sdk --sdk-suppress-trace   --select-exact waferllm/mlp_128x128x512_8x8_blocked --sdk-timeout 5400
+```
+
+The SDK's half-precision square root and exponential are represented by [measured tables](../runtime/measured/README.md). To repeat the measurement with your SDK:
+
+```sh
+$PRAGMA_CS_PYTHON tools/measure_sdk_math.py --work build/measure-math
 ```
 
 The runner retains the pinned SDK image hash check. The wrapper must provide the SDK Python environment and workspace mounts. SDK versions, internal compiler prefixes, worker count, timeout and instrumentation affect reproducibility; other environments need separately recorded validation. SDK images, tools and credentials are not distributed here.

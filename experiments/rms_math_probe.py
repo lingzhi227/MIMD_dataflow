@@ -110,9 +110,7 @@ layout {@set_rectangle(1,1);@set_tile_code(0,0,"pe.csl",.{.N=@as(i16,N),.memcpy_
             dict(
                 prepared_only=True,
                 domain="All31744nonnegative finite IEEE-half encodings, including positive zero.62changed calls of512values.",
-                sdk_math_sources=__import__("json").loads(
-                    (ROOT / "third_party/references/sdk-math-2.10.1/PROVENANCE.json").read_text()
-                ),
+                sdk="2.10.1",
                 files={p.name: sha(p) for p in root.iterdir() if p.is_file()},
             ),
             indent=2,

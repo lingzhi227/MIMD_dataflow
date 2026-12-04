@@ -19,12 +19,9 @@ one runtime. WSE3/default context/nonstreaming memcpy is the tested scope.
   a previous runtime instance had stopped. Isolated worker processes resolved
   this harness limitation; it is not evidence that local slot24 is invalid.
 
-SDK `memcpy/sys_params.csl` declares local24 for persistent-context entry.
-Successful default-context execution does **not** authorize reusing24 in a
-persistent-context program. The installed memcpy implementation binds local21,
-27,28,30; compiler rejection also protects special29/31. Avoid deriving resource
-availability from a comment alone, or promoting an isolated probe into a claim
-about arbitrary import combinations.
+A slot that works in this default-context probe may still be needed by another SDK
+feature, so 24 stays reserved in the resource check. Do not promote an isolated probe
+into a claim about arbitrary import combinations.
 
 ## Candidate composition
 
@@ -44,8 +41,8 @@ without carrying the precise runtime/context contract into the target model.
 ## Corrected queue ownership: combined compiler evidence
 
 The initial candidate incorrectly interpreted the SDK `queues=[q0,q1]` as
-one input and one output queue. The actual SDK source explicitly uses both
-q0/q1 in **both** banks, for its two routable colors. Two dimensions therefore
+one input and one output queue. The collective uses both q0 and q1 in **both**
+banks, for its two routable colors. Two dimensions therefore
 occupy four input and four output queues. The standalone reduction schedule
 metadata has been corrected to input/output[2,4,3,5]. Historical snapshots keep
 the incorrect ledger but their actual CSL execution is preserved unchanged.
@@ -105,8 +102,7 @@ starts at512 while complete code/data/task/stack planning is developed.
 
 ### Callback guarantees and remaining proof boundary
 
-The SDK collective callback is reached through its lock/teardown machinery after
-the local transfer is complete. A transpose joins row gather and then column
+The SDK collective callback is reached after the local transfer is complete. A transpose joins row gather and then column
 scatter; a result PE has received its specified chunk before completion. Before
 SpMV, the reassigned input6/7 queues were CCL COLOR_1 queues, which this transpose
 path does not use. CCL COLOR_0 input3/5 associations remain available. SpMV
@@ -118,7 +114,7 @@ The phase owner additionally checks input/output empty masks for all queues2–7
 before each reassociation. These checks and callback counts are necessary local
 evidence. They do not alone prove absence of every possible late/in-flight peer
 wavelet. Routable colors and filters retain their own identities, and the next
-SDK collective performs its normal network reconfiguration/teardown handshake.
+SDK collective performs its normal network reconfiguration.
 No general global-barrier or race-freedom theorem is claimed from four runs.
 Future schedules must preserve these transport contracts or provide additional
 peer agreement; they cannot reuse queues merely because a local send returned.

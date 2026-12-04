@@ -8,11 +8,11 @@ from bootstrap import configure, repository_root
 configure(_bootstrap_root)
 
 
-import argparse, datetime, json, os, subprocess, sys
+import argparse, datetime, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = repository_root(__file__)
-SDK = "/home/lingzhi/cerebras/sdk/2.10.1/cs_python"
+SDK = os.environ.get("PRAGMA_CS_PYTHON", "")
 p = argparse.ArgumentParser()
 p.add_argument("--worker")
 a = p.parse_args()
@@ -31,7 +31,7 @@ if a.worker:
     region.place(4, 4)
     layout.compile(
         out_prefix="out",
-        cslc_prefix="/cb/toolchains/cslang/rel-sdk-2.10.0/202604012315-1813-1394a6ea",
+        cslc_prefix=str(Path(shutil.which("cslc")).resolve().parents[1]),
     )
     raise SystemExit(0)
 root = (

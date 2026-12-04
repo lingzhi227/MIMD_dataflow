@@ -80,7 +80,7 @@ def main(bundle):
     shutil.copyfile(__file__, root / "driver.py")
     shutil.copyfile(ROOT / "tests/support/power_fixtures.py", root / "independent_oracle.py")
     sif = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     with sif.open("rb") as f:
         sdksha = hashlib.file_digest(f, "sha256").hexdigest()
@@ -100,7 +100,7 @@ def main(bundle):
     with (root / "sdk.log").open("w") as log:
         run_sdk(
             [
-                "/home/lingzhi/cerebras/sdk/2.10.1/cs_python",
+                os.environ["PRAGMA_CS_PYTHON"],
                 str(root / "driver.py"),
                 "--worker",
                 str(root),

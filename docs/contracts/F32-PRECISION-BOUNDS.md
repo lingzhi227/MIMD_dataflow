@@ -15,57 +15,26 @@ binary64 multiply/add is not an FMA model. Scalar, subnormal and double-rounding
 witnesses are regression tested. Native `expf` and `sqrtf` are not substitutes
 for the target SDK math implementation.
 
-## Pinned SDK square root allowance
+## SDK square root and exponential: an assumed accuracy, supported by samples
 
-Reference: `references/sdk-math-2.10.1/math.csl`, SHA-256
-`ef7233d3f2a43be553b512d0579ce284030f448a68b78b7b933814c48c2410c0`.
-The function normalizes a positive finite input to [1,4), uses the magic-bit
-inverse-square-root seed, performs two inverse-square-root refinements, then
-one square-root correction and a power-of-two rescaling.
+The plans assume a relative error of at most `2^-16` for `math.sqrt_f32` on positive
+normal inputs, and a positive, normal result below 3 for `math.exp_f32` on [-80,0]
+with the exact value 1 at zero. `lib/Analysis/precision_math_contracts.py` states
+these assumptions.
 
-`evidence/sdk-sqrt-f32-seed-certificate-1401.json` enumerates all 16,777,216
-normalized binary32 inputs. The observed seed ratio `r=y*sqrt(x)` is enclosed
-by [0.963,1.037], with ample margin for the binary64 calculation of that ratio.
-This is exhaustive for the seed interval only: it does not execute the CSL
-function for all inputs and is not a full target square-root certificate.
+Simulator samples on SDK 2.10.1 support them (`evidence/f32-math-20260907T143628432833Z`
+in the external archive, driver `experiments/f32_math_probe.py`): 4,096 square roots
+across mantissas and exponents and 4,096 exponentials in [-12,0]. The largest sampled
+relative errors are 8.211e-8 for sqrt and 1.530e-6 for exp. These are samples, not
+guarantees for every binary32 input.
 
-`toolchain/precision_math_contracts.py` now checks the normalized forward-error
-calculation with rational interval arithmetic. Each operation tracks an ideal
-interval and propagated absolute rounding error; omitted roundings from FMA
-fusion are covered by the unfused bound. A conservative absolute allowance also
-covers flushed subnormal intermediates. Two inverse-square-root refinements
-produce ratio error bounds 0.0020799375 and 0.0000074983. The final correction's
-relative error bound is below 0.000002981, inside the reserved `2^-16` allowance.
-The initial enumeration and this rational derivation establish different parts
-of the argument; neither is an exhaustive execution of `sqrt_f32`.
-
-The source-expression proof assumes binary32 round-to-nearest arithmetic,
-truncating float-to-i16 conversion and exact normal power-of-two scaling.
-Actual SDK probes additionally bind observations to SDK 2.10.1's pinned SIF:
-`evidence/f32-math-20260907T143628432833Z/review.json` checks 4,096 square roots
-across mantissas/exponents, 4,096 exponentials in [-12,0], and all range-reduction
-casts. Largest sampled relative errors are 8.211e-8 for sqrt and 1.530e-6 for exp.
-These are sampled target observations, not universal ULP guarantees.
-
-## Exponential range versus accuracy
-
-The rational source-expression derivation bounds `exp_f32` as positive, finite,
-normal and below 3 on [-80,0], and establishes the exact zero image 1. It bounds
-argument reduction, the Horner polynomial, table multiplication and exponent
-scaling. These properties suffice for a finite nonnegative softmax range; they
-do not establish an application accuracy tolerance over that whole domain.
-
-The first actual probe over [-80,0] failed its predeclared 2e-6 relative-error
-threshold: error 4.549e-6 at -79.70696. That failed gate is preserved in
-`evidence/f32-math-wide-domain-failure-continued.json` and its original SDK run
-`evidence/f32-math-20260907T142916015298Z`. No threshold was relaxed.
-
-The current kernel's derived shifted-logit magnitude is at most 10.000001908.
-The scoped backend rejects a derived domain exceeding [-12,0]. A separate fresh
-SDK probe in [-12,0] passes the same 2e-6 threshold; the complete application
-also retains its original eight independent branch/final accuracy cases.
-Do not infer a global exp accuracy contract from either the 519 in-domain
-samples in the first probe or the second 4,096-point probe.
+The first probe over [-80,0] failed its predeclared 2e-6 relative-error threshold:
+4.549e-6 at -79.70696. The failed gate is kept in
+`evidence/f32-math-wide-domain-failure-continued.json`; no threshold was relaxed.
+The kernel's derived shifted-logit magnitude is at most 10.000001908, and the scoped
+backend rejects a derived domain exceeding [-12,0]. A separate probe in [-12,0] passes
+the same 2e-6 threshold; the complete application also keeps its original eight
+independent branch and final accuracy cases.
 
 ## RMS correlation and narrowing
 

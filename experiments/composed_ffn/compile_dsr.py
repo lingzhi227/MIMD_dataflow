@@ -7,6 +7,8 @@ _bootstrap_sys.path.insert(0, str(_bootstrap_root / "tools"))
 from bootstrap import configure, repository_root
 configure(_bootstrap_root)
 
+import os
+
 
 import argparse
 import datetime
@@ -60,7 +62,7 @@ def run(root):
     for n, h in provenance["files"].items():
         assert sha(root / n) == h
     image = Path(
-        "/home/lingzhi/cerebras/sdk/2.10.1/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif"
+        os.environ["PRAGMA_SDK_IMAGE"]
     )
     digest = sha(image)
     assert digest == "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d"

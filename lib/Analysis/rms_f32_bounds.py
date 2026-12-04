@@ -1,6 +1,6 @@
 """Conservative normal-domain f32 RMS range, including half output rounding.
 
-The pinned SDK sqrt_f32 normal-domain relative-error allowance is 2^-16;
+The pinned SDK sqrt_f32 relative-error allowance is 2^-16;
 its remaining proof obligations are documented in F32-PRECISION-BOUNDS.md. This
 is a range certificate, not a replacement for application accuracy checks.
 """
