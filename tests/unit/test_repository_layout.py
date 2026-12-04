@@ -35,6 +35,16 @@ class RepositoryLayout(unittest.TestCase):
         for profile in json.loads((ROOT / 'benchmarks/catalog.json').read_text()):
             self.assertIn(profile['project'] + '/' + profile['kernel'], layout['profiles'])
 
+    def test_files_that_profiles_read_at_run_time_exist(self):
+        from fixtures import batches
+
+        seen = 0
+        for item in json.loads((ROOT / 'benchmarks/catalog.json').read_text()):
+            if item['fixture'].startswith('mlir:'):
+                self.assertTrue(batches(item['fixture'], 1)[0]['samples'])
+                seen += 1
+        self.assertEqual(seen, 6)
+
     def test_frozen_lookup_never_reads_authoring_assets(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td)

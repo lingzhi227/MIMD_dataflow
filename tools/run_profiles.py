@@ -648,9 +648,13 @@ def main():
                 from input_attention_mixed_gate import seal_native, seal_replay
 
                 case["native_application_checks"] = seal_native(out)["checks"]
-                case["target_replay_application_checks"] = seal_replay(
-                    out, ROOT / item["target_replay"]
-                )["checks"]
+                replay = ROOT / item["target_replay"]
+                # A preflight with the data of an earlier SDK run; that full bundle
+                # is in the private archive, not in this repository.
+                if replay.is_dir():
+                    case["target_replay_application_checks"] = seal_replay(out, replay)["checks"]
+                else:
+                    case["target_replay_application_checks"] = "not run: recorded bundle not distributed"
             if item["fixture"].startswith("attention_tail:"):
                 sys.path.insert(0, str(ROOT / "experiments"))
                 from attention_tail_gate import seal_native, seal_target

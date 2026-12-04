@@ -276,7 +276,7 @@ def batches(kind, count=4):
             block = json.loads(
                 (
                     ROOT
-                    / "benchmarks/wse_stencil"
+                    / "benchmarks/stencil/wse_stencil"
                     / kind.split(":")[1]
                     / "source-expression.json"
                 ).read_text()
@@ -615,7 +615,7 @@ def check_application(kind, batch, output):
         block = json.loads(
             (
                 ROOT
-                / "benchmarks/wse_stencil"
+                / "benchmarks/stencil/wse_stencil"
                 / kind.split(":")[1]
                 / "source-expression.json"
             ).read_text()
