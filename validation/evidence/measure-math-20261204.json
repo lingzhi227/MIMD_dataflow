@@ -1,0 +1,23 @@
+{
+  "what": "tools/measure_sdk_math.py: SDK half square root and exponential on every finite binary16 input, compared with runtime/measured/",
+  "date": "2026-12-04",
+  "sdk": "2.10.1",
+  "sdk_image_sha256": "fff17e81c61dcb6012bdee2941a6fdc570f5c8604967530e7b7108651258193d",
+  "driver_sha256": "1f8c3aa0cbad06502f495b077eece349f04f489d2b044bca5dd82f7002cb53ba",
+  "sdk_target": "WSE3 simulator",
+  "pes": 8,
+  "sqrt_inputs": 31744,
+  "exp_inputs": 63488,
+  "seconds": 737.7,
+  "files": {
+    "sqrt_f16.bin": {
+      "sha256": "27d3e7bebe43a680670c19b6ded954abddd776e0f0bf5bc69106b3a439ffc403",
+      "equal_to_table": true
+    },
+    "exp_f16.bin": {
+      "sha256": "6e3e51aaec06aad3a52c18387dedf5169a13a29cd504b67842f02b8ba95599e1",
+      "equal_to_table": true
+    }
+  },
+  "passed": true
+}
